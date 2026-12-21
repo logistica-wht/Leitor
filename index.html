@@ -20,16 +20,16 @@
   <div id="status" class="status" role="status" aria-live="polite">Pronto. Toque em “Abrir câmera e ler”.</div>
 
   <section class="panel">
-    <h2>1. Centralize a etiqueta</h2>
+    <h2>1. Enquadre a etiqueta inteira</h2>
     <div class="camera">
       <video id="video" autoplay muted playsinline></video>
-      <div class="frame"><span>POSICIONE A ETIQUETA AQUI</span></div>
+      <div class="frame"><span>ETIQUETA INTEIRA — VERTICAL</span></div>
     </div>
     <div class="actions">
       <button id="start">Abrir câmera e ler</button>
       <button id="stop" class="secondary" disabled>Parar leitura</button>
     </div>
-    <p id="ocrState" class="help">A câmera fará a leitura contínua. Nenhuma foto será salva.</p>
+    <p id="ocrState" class="help">Use a câmera traseira, mantenha o celular na vertical e enquadre a etiqueta inteira. A imagem é processada no aparelho e não é armazenada.</p>
     <label for="raw">Texto reconhecido</label>
     <pre id="raw">Aguardando leitura…</pre>
   </section>
@@ -37,9 +37,25 @@
   <section class="panel">
     <h2>2. Confira os dados</h2>
     <div class="fields">
-      <div><label for="doc">Número do documento</label><input id="doc" autocomplete="off"></div>
+      <div><label for="doc">Código principal / etiqueta</label><input id="doc" autocomplete="off"></div>
+      <div><label for="produto">Código do produto</label><input id="produto" autocomplete="off"></div>
+      <div class="wide"><label for="descricao">Descrição comercial</label><input id="descricao" autocomplete="off"></div>
+      <div><label for="ean">EAN-13</label><input id="ean" autocomplete="off"></div>
+      <div><label for="unidades">Unidades</label><input id="unidades" autocomplete="off"></div>
+      <div><label for="data">Data</label><input id="data" autocomplete="off"></div>
       <div><label for="op">Ordem de produção</label><input id="op" autocomplete="off"></div>
       <div><label for="pal">Número do pallet</label><input id="pal" autocomplete="off"></div>
+      <div><label for="turno">Turno</label><input id="turno" autocomplete="off"></div>
+      <div><label for="quantidade">Quantidade</label><input id="quantidade" autocomplete="off"></div>
+      <div><label for="fr_emb">Frascos por embalagem</label><input id="fr_emb" autocomplete="off"></div>
+      <div><label for="camadas">Camadas</label><input id="camadas" autocomplete="off"></div>
+      <div><label for="lastro">Lastro</label><input id="lastro" autocomplete="off"></div>
+      <div><label for="altura">Altura</label><input id="altura" autocomplete="off"></div>
+      <div><label for="volume">Volume</label><input id="volume" autocomplete="off"></div>
+      <div><label for="peso_liquido">Peso líquido (kg)</label><input id="peso_liquido" autocomplete="off"></div>
+      <div><label for="peso_bruto">Peso bruto (kg)</label><input id="peso_bruto" autocomplete="off"></div>
+      <div><label for="fabricacao">Fabricação</label><input id="fabricacao" autocomplete="off"></div>
+      <div><label for="empilhamento">Empilhamento máximo</label><input id="empilhamento" autocomplete="off"></div>
       <div><label for="end">Endereço do palete</label><input id="end" autocomplete="off" autocapitalize="characters"></div>
     </div>
     <p class="help">Confira os dados antes de gravar. OCR pode confundir caracteres parecidos.</p>
