@@ -20,7 +20,7 @@
   <div id="status" class="status" role="status" aria-live="polite">Pronto. Toque em “Abrir câmera e ler”.</div>
 
   <section class="panel">
-    <h2>1. Enquadre a etiqueta inteira</h2>
+    <h2>1. Leia a etiqueta por câmera ou foto</h2>
     <div class="camera">
       <video id="video" autoplay muted playsinline></video>
       <div class="frame"><span>ETIQUETA INTEIRA — VERTICAL</span></div>
@@ -30,6 +30,22 @@
       <button id="stop" class="secondary" disabled>Parar leitura</button>
     </div>
     <p id="ocrState" class="help">Use a câmera traseira, mantenha o celular na vertical e enquadre a etiqueta inteira. A imagem é processada no aparelho e não é armazenada.</p>
+    <div class="photo-option">
+      <h3>Ou use uma foto da etiqueta</h3>
+      <p class="help">Tire uma foto nova ou escolha uma imagem da galeria. Confira o enquadramento antes de ler.</p>
+      <input id="photoCameraInput" class="visually-hidden" type="file" accept="image/*" capture="environment">
+      <input id="photoGalleryInput" class="visually-hidden" type="file" accept="image/*">
+      <div class="actions">
+        <button id="photoTake" class="secondary" type="button">Tirar foto</button>
+        <button id="photoPick" class="secondary" type="button">Escolher da galeria</button>
+        <button id="photoRead" type="button" disabled>Ler foto</button>
+        <button id="photoRemove" class="secondary" type="button" hidden>Remover foto</button>
+      </div>
+      <figure id="photoFigure" class="photo-preview" hidden>
+        <img id="photoPreview" alt="Pré-visualização da etiqueta selecionada">
+        <figcaption>A imagem é processada neste aparelho e não é enviada.</figcaption>
+      </figure>
+    </div>
     <label for="raw">Texto reconhecido</label>
     <pre id="raw">Aguardando leitura…</pre>
   </section>
