@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f2b705">
+  <meta name="description" content="Leitura automática e registro de etiquetas de paletes.">
+  <title>Entrada de Paletes</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="container">
+  <header class="app-header">
+    <img src="./icons/icon-192.png" alt="Ícone Entrada de Paletes" class="app-icon">
+    <div><h1>Entrada de Paletes</h1><p>Leitura automática de etiquetas</p></div>
+  </header>
+  <div id="status" class="status" role="status" aria-live="polite">Pronto. Toque em “Abrir câmera e ler”.</div>
+
+  <section class="panel">
+    <h2>1. Centralize a etiqueta</h2>
+    <div class="camera">
+      <video id="video" autoplay muted playsinline></video>
+      <div class="frame"><span>POSICIONE A ETIQUETA AQUI</span></div>
+    </div>
+    <div class="actions">
+      <button id="start">Abrir câmera e ler</button>
+      <button id="stop" class="secondary" disabled>Parar leitura</button>
+    </div>
+    <p id="ocrState" class="help">A câmera fará a leitura contínua. Nenhuma foto será salva.</p>
+    <label for="raw">Texto reconhecido</label>
+    <pre id="raw">Aguardando leitura…</pre>
+  </section>
+
+  <section class="panel">
+    <h2>2. Confira os dados</h2>
+    <div class="fields">
+      <div><label for="doc">Número do documento</label><input id="doc" autocomplete="off"></div>
+      <div><label for="op">Ordem de produção</label><input id="op" autocomplete="off"></div>
+      <div><label for="pal">Número do pallet</label><input id="pal" autocomplete="off"></div>
+      <div><label for="end">Endereço do palete</label><input id="end" autocomplete="off" autocapitalize="characters"></div>
+    </div>
+    <p class="help">Confira os dados antes de gravar. OCR pode confundir caracteres parecidos.</p>
+    <div class="actions">
+      <button id="add">Confirmar e incluir palete</button>
+      <button id="clear" class="secondary">Limpar campos</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Registros (<span id="count">0</span>)</h2>
+    <div class="actions">
+      <button id="sync" class="secondary">Sincronizar pendentes</button>
+      <button id="export" class="secondary">Baixar Excel</button>
+    </div>
+    <ul id="list" class="records"></ul>
+  </section>
+  <footer>Os registros pendentes ficam salvos neste aparelho até a sincronização.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
