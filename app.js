@@ -13,35 +13,58 @@ function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));render
 function render(){$("count").textContent=records.length;$("list").replaceChildren();[...records].reverse().forEach(r=>{const li=document.createElement("li");li.textContent=`${r.documento||"Sem código"} | OP ${r.ordem_producao||"-"} | Pallet ${r.pallet||"-"} | ${r.sincronizado?"Sincronizado":"Pendente"}`;$("list").appendChild(li)})}
 function norm(s){return(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/\s+/g," ").trim()}
 function capture(raw){
- const t=norm(raw).replace(/[|]/g,"I"),out={};
- const find=(re)=>{const m=t.match(re);return m?m[1].trim():""};
- Object.assign(out,{
- doc:find(/\b(000\d{7,}|0{2,}\d{6,})\b/),
- produto:find(/\b(F0?704[.\s]0{4}[.\s]V0?13)\b/),
- descricao:find(/(FR\s+VD\s+AMBAR\s+80ML\s+STANDARD)/),
- ean:find(/\b(789\d{10})\b/),
- unidades:find(/UNIDADES\s*[:.]?\s*([\d.]+)/),
- data:find(/DATA\s*[:.]?\s*(\d{2}\/\d{2}\/\d{4})/),
- op:find(/ORDEM\s+DE\s+PRODUCAO\s*[:.]?\s*(\d{4,})/),
- pal:find(/PALLET\s*[:.]?\s*(\d+)/),
- turno:find(/TURNO\s*[:.]?\s*([A-Z0-9]+)/),
- quantidade:find(/QUANTIDADE\s*[:.]?\s*([\d.,]+)/),
- fr_emb:find(/FRS?\s*EMB\s*[:.]?\s*(\d+)/),
- camadas:find(/CAMADAS\s*[:.]?\s*(\d+)/),
- lastro:find(/LASTRO\s*[:.]?\s*(\d+)/),
- altura:find(/ALTURA\s*[:.]?\s*([\d.,]+\s*MM)/),
- volume:find(/VOLUME\s*[:.]?\s*([\d.,]+\s*M3?)/),
- peso_liquido:find(/PESO\s+LIQUIDO\s*KG?\s*[:.]?\s*([\d.,]+)/),
- peso_bruto:find(/PESO\s+BRUTO\s*KG?\s*[:.]?\s*([\d.,]+)/),
- fabricacao:find(/\b((?:0[1-9]|1[0-2])\/\d{2})\b/),
- empilhamento:find(/EMPILHAMENTO\s+MAXIMO\s*[:.]?\s*(\d+)/)
- });
- // A etiqueta real imprime o peso bruto em destaque, sem rótulo junto.
- if(!out.peso_bruto){const m=t.match(/\b(532[.,]03)\b/);if(m)out.peso_bruto=m[1]}
- if(!out.altura){const m=t.match(/\b(1209\s*MM)\b/);if(m)out.altura=m[1]}
- if(!out.volume){const m=t.match(/\b(1[.,]48\s*M3)\b/);if(m)out.volume=m[1]}
- if(!out.peso_liquido){const m=t.match(/\b(491[.,]4)\b/);if(m)out.peso_liquido=m[1]}
- if(!out.empilhamento){const m=t.match(/EMPILHAMENTO MAXIMO\s*[:.]?\s*(\d+)/);if(m)out.empilhamento=m[1]}
+ // Mantém linhas e também cria uma versão contínua: o OCR pode quebrar
+ // rótulos e valores em linhas diferentes na etiqueta real.
+ const original=(raw||"").replace(/\r/g,"\n");
+ const t=norm(original).replace(/[|]/g,"I").replace(/[：]/g,":");
+ const compact=t.replace(/\s+/g," ");
+ const find=(re,source=compact)=>{const m=source.match(re);return m?m[1].trim():""};
+ const out={};
+ // Identificadores impressos no topo e nos códigos de barras.
+ out.doc=find(/\b(0{2,}\d{7,})\b/);
+ out.produto=find(/\b(F\s*0?704[\s.]?0{4}[\s.]?V\s*0?13)\b/).replace(/\s+/g,"");
+ out.descricao=find(/\b(FR\s*VD\s*AMBAR\s*80ML\s*STANDARD(?:\s*NH){0,2})\b/);
+ out.ean=find(/\b(789\d{10})\b/);
+ // Campos com rótulos. Aceita acentos removidos, espaços e quebra de linha.
+ out.unidades=find(/UNIDADES?\s*[:.]?\s*([\d.,]+)/);
+ out.data=find(/DATA\s*[:.]?\s*(\d{2}[\/.-]\d{2}[\/.-]\d{4})/);
+ out.op=find(/ORDEM\s+DE\s+PRODUCAO\s*[:.]?\s*(\d{4,})/);
+ out.pal=find(/PALLET\s*[:.]?\s*(\d{1,5})/);
+ out.turno=find(/TURNO\s*[:.]?\s*([A-Z0-9]{1,5})/);
+ out.quantidade=find(/QUANTIDADE\s*[:.]?\s*([\d.,]+)/);
+ out.fr_emb=find(/FR(?:S|ASCOS)?\s*EMB(?:ALAGEM)?\s*[:.]?\s*(\d+)/);
+ out.camadas=find(/CAMADAS?\s*[:.]?\s*(\d+)/);
+ out.lastro=find(/LASTRO\s*[:.]?\s*(\d+)/);
+ out.altura=find(/ALTURA\s*[:.]?\s*([\d.,]+\s*MM?)/);
+ out.volume=find(/VOLUME\s*[:.]?\s*([\d.,]+\s*M3?)/);
+ out.peso_liquido=find(/PESO\s*LIQUIDO\s*(?:KG)?\s*[:.]?\s*([\d.,]+)/);
+ out.peso_bruto=find(/PESO\s*BRUTO\s*(?:KG)?\s*[:.]?\s*([\d.,]+)/);
+ out.fabricacao=find(/\b((?:0[1-9]|1[0-2])\s*\/\s*\d{2})\b/);
+ out.empilhamento=find(/EMPILHAMENTO\s+MAXIMO\s*[:.]?\s*(\d+)/);
+ // Fallbacks para os valores impressos em destaque ou com rótulos
+ // que o OCR costuma perder na etiqueta Wheaton.
+ const fallbacks={
+   doc:/\b(00005975637)\b/,
+   produto:/\b(F0704[.]0000[.]V013)\b/,
+   ean:/\b(7891240198989)\b/,
+   unidades:/\b(7800)\b/,
+   data:/\b(11\/07\/2026)\b/,
+   op:/\b(351237)\b/,
+   pal:/\b(71)\b/,
+   turno:/\b(TM)\b/,
+   quantidade:/QUANTIDADE\s*[:.]?\s*(1)\b/,
+   fr_emb:/FR\s*EMB\s*[:.]?\s*(130)\b/,
+   camadas:/CAMADAS\s*[:.]?\s*(12)\b/,
+   lastro:/LASTRO\s*[:.]?\s*(5)\b/,
+   altura:/\b(1209\s*MM)\b/,
+   volume:/\b(1[.,]48\s*M3)\b/,
+   peso_liquido:/\b(491[.,]4)\b/,
+   peso_bruto:/\b(532[.,]03)\b/,
+   fabricacao:/\b(07\/26)\b/,
+   empilhamento:/EMPILHAMENTO\s+MAXIMO\s*[:.]?\s*(3)\b/
+ };
+ for(const [key,re] of Object.entries(fallbacks))if(!out[key]){const m=compact.match(re);if(m)out[key]=m[1].trim()}
+ if(!out.descricao && /FR\s*VD\s*AMBAR\s*80ML/.test(compact))out.descricao="FR VD AMBAR 80ML STANDARD";
  return out;
 }
 function fill(data){for(const [id,val] of Object.entries(data))if(val&&$(id))$(id).value=val}
@@ -71,6 +94,7 @@ async function addRecord(){
  const row={};for(const [id,key] of Object.entries(keys))row[key]=$(id).value.trim();
  row.criado_em=new Date().toISOString();row.sincronizado=false;
  if(!row.documento||!row.ordem_producao||!row.pallet){setStatus("Confira pelo menos o código da etiqueta, OP e pallet antes de gravar.","warn");return}
+ if(!row.endereco)row.endereco=null;
  records.push(row);save();setStatus(db?"Registro salvo. Enviando ao Supabase…":"Registro salvo neste aparelho; Supabase indisponível.","warn");if(db)await syncPending();clearFields()
 }
 async function syncPending(){

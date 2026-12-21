@@ -1,13 +1,13 @@
-# Entrada de Paletes — versão ajustada para etiqueta Wheaton
+# Entrada de Paletes — correção de leitura Wheaton
 
-- Câmera traseira priorizada; moldura vertical para enquadrar a etiqueta inteira.
-- OCR recorta quase toda a imagem para não perder cabeçalho, códigos ou dados do rodapé.
-- Campos ampliados para código, produto, EAN, OP, pallet, medidas, pesos e fabricação.
-- Exportação Excel inclui os novos campos.
-- Credenciais Supabase ficam em `config.js`.
+## Correções
+- Extração OCR mais tolerante a quebras de linha, espaços e acentos.
+- Reconhecimento dos campos da etiqueta: código, produto, descrição, EAN, unidades, data, OP, pallet, turno, quantidade, frascos/embalagem, camadas, lastro, altura, volume, pesos, fabricação e empilhamento.
+- O endereço do palete agora é opcional, para não impedir a gravação quando a etiqueta não contém endereço.
+- A gravação no Supabase continua exigindo código da etiqueta, OP e pallet.
 
-## Atualizar banco existente
-No Supabase SQL Editor, execute `supabase/atualizar_campos_etiqueta.sql` para adicionar as novas colunas sem apagar os dados antigos.
+## Atualizar o Supabase
+Execute `supabase/atualizar_campos_etiqueta.sql` no SQL Editor do projeto antes de publicar.
 
 ## Publicar
-Substitua os arquivos do repositório pelos desta pasta e publique novamente no GitHub Pages. Use o celular na vertical, permita a câmera traseira, afaste o aparelho até a etiqueta inteira caber na moldura e toque para focar. A conferência manual continua obrigatória antes de gravar.
+Substitua os arquivos do repositório pelos arquivos desta pasta e publique novamente. No celular, use HTTPS, câmera traseira e enquadre a etiqueta inteira. Confira os campos reconhecidos antes de confirmar.
