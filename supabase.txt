@@ -1,0 +1,20 @@
+create table if not exists public.leituras_paletes (
+  uz text primary key,
+  endereco text not null,
+  item text, lote text, ean text, descricao text, conteudo_qr text,
+  data_leitura text,
+  atualizado_em timestamptz not null default now()
+);
+
+create or replace function public.leituras_paletes_touch() returns trigger
+language plpgsql as $$ begin new.atualizado_em = now(); return new; end $$;
+drop trigger if exists touch on public.leituras_paletes;
+create trigger touch before update on public.leituras_paletes
+for each row execute function public.leituras_paletes_touch();
+
+-- App sem senha: qualquer pessoa com o link pode ler, gravar e excluir.
+alter table public.leituras_paletes enable row level security;
+drop policy if exists acesso_app on public.leituras_paletes;
+create policy acesso_app on public.leituras_paletes
+for all to anon using (true) with check (true);
+grant select, insert, update, delete on public.leituras_paletes to anon;

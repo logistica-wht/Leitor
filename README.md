@@ -1,11 +1,16 @@
-# Entrada de Paletes — leitura por câmera ou foto
+# Entrada de Paletes Wheaton
 
-## O que foi ajustado
-- Lê o QR code e os códigos de barras; o OCR completa o restante.
-- **Tirar foto** usa a câmera do próprio app: a imagem fica na memória e não é salva no celular.
-- Campo único **Ordem de produção.Palete** (ex.: 351237.71).
-- Removidos volume, peso líquido e peso bruto.
-- Não é preciso alterar o banco no Supabase.
+## 1. Supabase
+1. Abra o projeto `jeneltekuxdhduwnjpod` > SQL Editor, cole o conteúdo de `supabase.sql` e clique em Run.
+2. Em Project Settings > API Keys, copie a chave publishable (ou anon) e cole em `config.js`.
 
-## Publicar e usar
-Substitua os arquivos do repositório pelos arquivos desta pasta e publique novamente. No celular, abra o sistema por HTTPS. 
+## 2. GitHub Pages
+1. Crie um repositório e envie todos os arquivos para a raiz (Add file > Upload files).
+2. Settings > Pages > Deploy from a branch > `main` / `(root)` > Save.
+3. Abra o endereço `https://SEU_USUARIO.github.io/NOME_DO_REPOSITORIO/` no celular.
+
+## 3. Instalar no celular
+No Chrome: menu ⋮ > Adicionar à tela inicial / Instalar app.
+
+## Atenção
+O app não tem senha: quem tiver o link pode ver, alterar e excluir os registros.

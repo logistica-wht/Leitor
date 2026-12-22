@@ -1,93 +1,225 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f2b705">
-  <meta name="description" content="Leitura automática e registro de etiquetas de paletes.">
-  <title>Entrada de Paletes</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-<main class="container">
-  <header class="app-header">
-    <img src="./icons/icon-192.png" alt="Ícone Entrada de Paletes" class="app-icon">
-    <div><h1>Entrada de Paletes</h1><p>Leitura automática de etiquetas</p></div>
-  </header>
-  <div id="status" class="status" role="status" aria-live="polite">Pronto. Toque em “Abrir câmera e ler”.</div>
-
-  <section class="panel">
-    <h2>1. Leia a etiqueta por câmera ou foto</h2>
-    <div class="camera">
-      <video id="video" autoplay muted playsinline></video>
-      <div class="frame"><span>ETIQUETA INTEIRA — VERTICAL</span></div>
-    </div>
-    <div class="actions">
-      <button id="start">Abrir câmera e ler</button>
-      <button id="photoTake" type="button">Tirar foto</button>
-      <button id="stop" class="secondary" disabled>Fechar câmera</button>
-    </div>
-    <p id="ocrState" class="help">Enquadre a etiqueta inteira, principalmente o QR code. A foto fica só na memória do app e não é salva no celular.</p>
-    <div class="photo-option">
-      <input id="photoGalleryInput" class="visually-hidden" type="file" accept="image/*">
-      <div class="actions">
-        <button id="photoPick" class="secondary" type="button">Escolher da galeria</button>
-        <button id="photoRemove" class="secondary" type="button" hidden>Descartar imagem</button>
-      </div>
-      <figure id="photoFigure" class="photo-preview" hidden>
-        <img id="photoPreview" alt="Etiqueta capturada">
-        <figcaption>Imagem temporária, processada neste aparelho e não enviada.</figcaption>
-      </figure>
-    </div>
-    <label for="raw">Texto reconhecido</label>
-    <pre id="raw">Aguardando leitura…</pre>
-  </section>
-
-  <section class="panel">
-    <h2>2. Confira os dados</h2>
-    <div class="fields">
-      <div><label for="doc">Código principal / etiqueta</label><input id="doc" autocomplete="off"></div>
-      <div><label for="produto">Código do produto</label><input id="produto" autocomplete="off"></div>
-      <div class="wide"><label for="descricao">Descrição comercial</label><input id="descricao" autocomplete="off"></div>
-      <div><label for="ean">EAN-13</label><input id="ean" autocomplete="off"></div>
-      <div><label for="unidades">Unidades</label><input id="unidades" autocomplete="off"></div>
-      <div><label for="data">Data</label><input id="data" autocomplete="off"></div>
-      <div><label for="op_pal">Ordem de produção.Palete</label><input id="op_pal" autocomplete="off" inputmode="decimal" placeholder="351237.71"></div>
-      <div><label for="turno">Turno</label><input id="turno" autocomplete="off"></div>
-      <div><label for="quantidade">Quantidade</label><input id="quantidade" autocomplete="off"></div>
-      <div><label for="fr_emb">Frascos por embalagem</label><input id="fr_emb" autocomplete="off"></div>
-      <div><label for="camadas">Camadas</label><input id="camadas" autocomplete="off"></div>
-      <div><label for="lastro">Lastro</label><input id="lastro" autocomplete="off"></div>
-      <div><label for="altura">Altura</label><input id="altura" autocomplete="off"></div>
-      <div><label for="fabricacao">Fabricação</label><input id="fabricacao" autocomplete="off"></div>
-      <div><label for="empilhamento">Empilhamento máximo</label><input id="empilhamento" autocomplete="off"></div>
-      <div><label for="end">Endereço do palete</label><input id="end" autocomplete="off" autocapitalize="characters"></div>
-    </div>
-    <p class="help">Confira os dados antes de gravar. OCR pode confundir caracteres parecidos.</p>
-    <div class="actions">
-      <button id="add">Confirmar e incluir palete</button>
-      <button id="clear" class="secondary">Limpar campos</button>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>3. Registros (<span id="count">0</span>)</h2>
-    <div class="actions">
-      <button id="sync" class="secondary">Sincronizar pendentes</button>
-      <button id="export" class="secondary">Baixar Excel</button>
-    </div>
-    <ul id="list" class="records"></ul>
-  </section>
-  <footer>Os registros pendentes ficam salvos neste aparelho até a sincronização.</footer>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrada de paletes | Wheaton</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#8a4b08"><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.4/dist/iife/reader/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js"></script>
-<script src="./config.js"></script>
-<script src="./app.js"></script>
-</body>
-</html>
+<style>
+:root{--bg:#eceff1;--card:#fff;--ink:#14202b;--mut:#5c6873;--line:#c9d1d8;--ac:#8a4b08;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10171e;--card:#1a242e;--ink:#e8edf1;--mut:#9aa7b2;--line:#364553;--ac:#f0a94a;--on:#18100a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:900px;padding:12px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+h1{font-size:22px;border-bottom:6px solid var(--ac);padding-bottom:8px}h2{font-size:17px;margin:0 0 10px}
+section{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button,.btn{flex:1 1 140px;min-height:48px;border:2px solid var(--ac);border-radius:8px;background:var(--ac);color:var(--on);font:700 15px system-ui;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:8px}
+.alt{background:transparent;color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mut)}
+input,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px}
+#Endereco{font-size:24px;font-weight:700;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+video{width:100%;max-height:55vh;border-radius:8px;display:none}
+#status{padding:10px;border-left:5px solid var(--ac);background:var(--bg);font-weight:600}
+.scroll{overflow:auto}table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+td button{min-height:32px;flex:0}
+</style></head><body>
+<h1>Entrada de paletes Wheaton</h1>
+
+<section><h2>Endereço</h2>
+<input id="Endereco" placeholder="Digite ou leia o endereço" autocomplete="off">
+<div class="row"><button class="alt" onclick="startCamera('end')">Ler código do endereço</button></div></section>
+
+<section><h2>Ler etiqueta</h2>
+<video id="video" playsinline muted></video>
+<div class="row">
+<button onclick="startCamera('qr')">Ler QR Code</button>
+<label class="btn">Tirar foto<input type="file" accept="image/*" capture="environment" hidden onchange="scanFile(this)"></label>
+<label class="btn alt">Abrir galeria<input type="file" accept="image/*" multiple hidden onchange="scanFile(this)"></label>
+<button class="alt" id="stop" onclick="stopCamera()" hidden>Parar câmera</button>
+</div>
+<div id="status" role="status">Informe o endereço e leia a etiqueta.</div></section>
+
+<section><h2>Conferir dados</h2>
+<div class="grid">
+<label>UZ<input id="Uz" inputmode="numeric"></label><label>Item<input id="Item"></label>
+<label>Lote (OP.palete)<input id="Lote"></label><label>EAN<input id="Ean" inputmode="numeric"></label>
+<label class="full">Descrição<input id="Descricao"></label>
+<label class="full">Conteúdo lido<textarea id="raw" rows="2" onchange="fill(this.value)"></textarea></label>
+</div>
+<div class="row"><button onclick="addRecord()">Incluir na planilha</button><button class="alt" onclick="clearFields()">Limpar</button></div></section>
+
+<section><h2>Planilha (<span id="count">0</span>)</h2>
+<div class="row"><button onclick="exportExcel()">Baixar Excel</button><button class="alt" onclick="exportCSV()">Baixar CSV</button><button class="alt" onclick="sync()">Sincronizar</button></div>
+<div class="scroll"><table><thead><tr><th>Endereço</th><th>UZ</th><th>Item</th><th>Lote</th><th>EAN</th><th>Descrição</th><th>Data/hora</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+<script>
+const $=id=>document.getElementById(id), F=['Uz','Item','Lote','Ean','Descricao'], KEY='wheaton_qr_records';
+let records=[], stream=null, session=0;
+try{records=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const msg=t=>$('status').textContent=t;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch(e){msg('Não foi possível salvar neste aparelho. Baixe o Excel agora.')}}
+
+// Etiqueta: QR "Item:..;Lote:..;Ean:..;Uz:..;Descricao:.." ou códigos de barras GS1
+function parse(s){
+  const d={}, map={item:'Item',lote:'Lote',ean:'Ean',uz:'Uz',descricao:'Descricao'};
+  s.split(';').forEach(p=>{const i=p.indexOf(':');if(i<0)return;const k=map[p.slice(0,i).trim().toLowerCase()];if(k)d[k]=p.slice(i+1).trim()});
+  const c=s.replace(/[()\s\x1d]/g,'');let m;
+  if(!Object.keys(d).length){
+    if(m=c.match(/^00(\d{18})$/))d.Uz=String(Number(m[1].slice(7,17)));
+    else if(m=c.match(/^02(\d{14})11\d{6}10(\w+)$/))d.Ean=m[1].slice(1);
+  }
+  return d;
+}
+function fill(s){
+  const d=parse(s);
+  if(!Object.keys(d).length){msg('Código lido, mas não é desta etiqueta: '+s);return false}
+  // outra etiqueta: não misturar com os dados anteriores
+  if(d.Item||(d.Uz&&$('Uz').value&&d.Uz!==$('Uz').value))F.forEach(k=>$(k).value='');
+  F.forEach(k=>{if(d[k])$(k).value=d[k]});$('raw').value=s;
+  navigator.vibrate&&navigator.vibrate(80);
+  msg(d.Item?'Etiqueta lida. Confira e toque em Incluir na planilha.':'Só o código de barras foi lido. Complete os campos ou aproxime do QR Code.');
+  return true;
+}
+
+// Decodificadores: nativo do aparelho, ZXing e jsQR
+async function decode(canvas){
+  const out=[];
+  if('BarcodeDetector' in window){try{(await new BarcodeDetector().detect(canvas)).forEach(r=>out.push(r.rawValue))}catch(e){}}
+  const img=canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,canvas.width,canvas.height);
+  if(!out.some(t=>/Item:/i.test(t))&&window.ZXingWASM){try{(await ZXingWASM.readBarcodes(img,{tryHarder:true,maxNumberOfSymbols:6})).forEach(r=>out.push(r.text))}catch(e){}}
+  if(!out.length&&window.jsQR){const r=jsQR(img.data,img.width,img.height);if(r)out.push(r.data)}
+  return out.filter(Boolean);
+}
+function draw(src,x,y,w,h,max){
+  const k=Math.min(2,max/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d',{willReadFrequently:true}).drawImage(src,x,y,w,h,0,0,c.width,c.height);return c;
+}
+// Foto: tenta inteira e depois em recortes ampliados (QR pequeno na etiqueta)
+async function readImage(bmp){
+  const W=bmp.width,H=bmp.height,areas=[[0,0,W,H]];
+  for(const f of [.6,.4,.25])for(let j=0;j<=4;j++)for(let i=0;i<=4;i++)areas.push([(W-W*f)*i/4,(H-H*f)*j/4,W*f,H*f]);
+  let bars=[];
+  for(const a of areas){
+    const found=await decode(draw(bmp,...a,1600));
+    const qr=found.find(t=>/Item:/i.test(t));if(qr)return [qr];
+    bars=[...new Set([...bars,...found])];
+    await new Promise(r=>setTimeout(r));
+  }
+  return bars.sort(a=>/^\(?02/.test(a)?-1:1);
+}
+async function scanFile(input){
+  const files=[...input.files];input.value='';stopCamera();
+  let ok=0,fail=[];
+  for(const f of files){
+    msg('Analisando '+f.name+'...');
+    try{
+      F.concat('raw').forEach(k=>$(k).value='');
+      const codes=await readImage(await createImageBitmap(f));
+      const good=codes.filter(c=>Object.keys(parse(c)).length);
+      if(!good.length){fail.push(f.name);continue}
+      good.forEach(fill);ok++;
+      // várias fotos: inclui sozinho apenas leituras completas do QR
+      if(files.length>1&&!($('Item').value&&addRecord()))fail.push(f.name);
+    }catch(e){fail.push(f.name)}
+  }
+  if(files.length>1)msg((files.length-fail.length)+' de '+files.length+' incluídas.'+(fail.length?' Revisar: '+fail.join(', '):''));
+  else if(!ok)msg('Não consegui ler. Fotografe o QR Code mais de perto, sem reflexo do plástico.');
+}
+
+async function startCamera(mode){
+  stopCamera();const id=session;
+  if(!navigator.mediaDevices?.getUserMedia){msg('Câmera ao vivo indisponível aqui. Use Tirar foto.');return}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+    if(id!==session){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;const v=$('video');v.srcObject=s;v.style.display='block';$('stop').hidden=false;await v.play();
+    v.scrollIntoView({block:'center'});msg(mode==='end'?'Aponte para o código do endereço.':'Aponte para o QR Code.');
+    const loop=async()=>{
+      if(id!==session)return;
+      if(v.videoWidth){
+        const found=await decode(draw(v,0,0,v.videoWidth,v.videoHeight,1920));
+        if(id!==session)return;
+        const hit=mode==='end'?found.find(t=>!/Item:/i.test(t)):found.find(t=>/Item:/i.test(t));
+        if(hit){stopCamera();if(mode==='end'){$('Endereco').value=hit.trim().toUpperCase();msg('Endereço: '+hit)}else fill(hit);return}
+      }
+      setTimeout(loop,150);
+    };loop();
+  }catch(e){msg('Não foi possível abrir a câmera. Permita o acesso ou use Tirar foto.')}
+}
+function stopCamera(){session++;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('video').style.display='none';$('stop').hidden=true}
+
+function addRecord(){
+  const r={Endereco:$('Endereco').value.trim().toUpperCase()};F.forEach(k=>r[k]=$(k).value.trim());
+  if(!r.Endereco){msg('Informe o endereço antes de incluir.');$('Endereco').focus();return false}
+  if(!r.Uz){msg('Falta a UZ. Leia a etiqueta ou digite a UZ.');return false}
+  r['Conteúdo QR']=$('raw').value;r.Data=new Date().toLocaleString('pt-BR');
+  const i=records.findIndex(x=>x.Uz===r.Uz);
+  if(i>=0){if(!confirm('UZ '+r.Uz+' já está no endereço '+(records[i].Endereco||'(vazio)')+'. Substituir?'))return false;records[i]=r}
+  else records.push(r);
+  save();render();clearFields();msg('UZ '+r.Uz+' incluída em '+r.Endereco+'.');if(ON)sync();return true;
+}
+function clearFields(){F.concat('raw').forEach(k=>$(k).value='')}
+function render(){
+  $('count').textContent=records.length;const b=$('rows');b.innerHTML='';
+  records.map((r,i)=>[r,i]).reverse().forEach(([r,i])=>{
+    const tr=b.insertRow();['Endereco','Uz','Item','Lote','Ean','Descricao','Data'].forEach(k=>tr.insertCell().textContent=r[k]||'');
+    const x=document.createElement('button');x.className='alt';x.textContent='Excluir';
+    x.onclick=()=>remove(r);tr.insertCell().appendChild(x);
+  });
+}
+const table=()=>[['Nº','Endereço','UZ','Item','Lote','OP','Palete','EAN','Descrição','Data/hora','Conteúdo QR'],
+  ...records.map((r,i)=>{const [op='',pl='']=(r.Lote||'').split('.');return [i+1,r.Endereco,r.Uz,r.Item,r.Lote,op,pl,r.Ean,r.Descricao,r.Data,r['Conteúdo QR']].map((v,j)=>j?String(v||''):v)})];
+const name=ext=>'Wheaton_paletes_'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+ext;
+function exportExcel(){
+  if(!records.length)return msg('A planilha está vazia.');
+  if(!window.XLSX)return msg('Excel indisponível sem internet. Use Baixar CSV.');
+  const ws=XLSX.utils.aoa_to_sheet(table());ws['!cols']=[5,14,12,20,13,10,8,16,45,20,80].map(wch=>({wch}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Paletes');XLSX.writeFile(wb,name('.xlsx'));
+}
+function exportCSV(){
+  if(!records.length)return msg('A planilha está vazia.');
+  const csv=table().map(l=>l.map(v=>{let s=String(v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=name('.csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+// Supabase: grava no aparelho primeiro e envia quando houver internet
+const CFG=window.CONFIG||{}, ON=!!CFG.SUPABASE_KEY&&!CFG.SUPABASE_KEY.startsWith('COLE');
+const COL={uz:'Uz',endereco:'Endereco',item:'Item',lote:'Lote',ean:'Ean',descricao:'Descricao',conteudo_qr:'Conteúdo QR',data_leitura:'Data'};
+async function api(query,opt={}){
+  const h={apikey:CFG.SUPABASE_KEY,'Content-Type':'application/json',...opt.headers};
+  if(CFG.SUPABASE_KEY.startsWith('eyJ'))h.Authorization='Bearer '+CFG.SUPABASE_KEY;
+  const r=await fetch(CFG.SUPABASE_URL+'/rest/v1/leituras_paletes'+query,{...opt,headers:h});
+  if(!r.ok)throw new Error('erro '+r.status);
+  return opt.method?null:r.json();
+}
+let busy=false;
+async function sync(){
+  if(!ON)return msg('Supabase não configurado: os dados ficam só neste aparelho.');
+  if(busy)return;busy=true;
+  try{
+    for(const r of records.filter(r=>!r.sync)){
+      const body={};for(const c in COL)body[c]=r[COL[c]]||'';
+      await api('?on_conflict=uz',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(body)});
+      r.sync=1;save();
+    }
+    const all=[];let page;
+    do{page=await api('?select=*&order=atualizado_em,uz&limit=1000&offset='+all.length);all.push(...page)}while(page.length===1000);
+    const pend=records.filter(r=>!r.sync);
+    records=all.filter(x=>!pend.some(p=>p.Uz===x.uz)).map(x=>{const r={sync:1};for(const c in COL)r[COL[c]]=x[c];return r}).concat(pend);
+    save();render();msg('Sincronizado: '+records.length+' paletes.');
+  }catch(e){msg('Salvo no aparelho. Falha ao sincronizar ('+e.message+').')}
+  finally{busy=false}
+  if(records.some(r=>!r.sync)&&navigator.onLine)setTimeout(sync,15000);
+}
+async function remove(r){
+  if(busy)return msg('Aguarde a sincronização terminar.');
+  if(!confirm('Excluir a UZ '+r.Uz+'?'))return;
+  if(ON){try{await api('?uz=eq.'+encodeURIComponent(r.Uz),{method:'DELETE'})}catch(e){return msg('Sem conexão: não foi possível excluir.')}}
+  records=records.filter(x=>x.Uz!==r.Uz);save();render();
+}
+addEventListener('online',sync);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();if(ON)sync();
+</script></body></html>
