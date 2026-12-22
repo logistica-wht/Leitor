@@ -1,4 +1,4 @@
-const CACHE='paletes-v1';
+const CACHE='paletes-v2';
 const FILES=['./','index.html','config.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

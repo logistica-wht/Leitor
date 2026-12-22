@@ -29,7 +29,10 @@ td button{min-height:32px;flex:0}
 
 <section><h2>Endereço</h2>
 <input id="Endereco" placeholder="Digite ou leia o endereço" autocomplete="off">
-<div class="row"><button class="alt" onclick="startCamera('end')">Ler código do endereço</button></div></section>
+<div class="row"><button onclick="startCamera('end')">Ler plaqueta</button>
+<label class="btn alt">Foto da plaqueta<input type="file" accept="image/*" capture="environment" hidden onchange="scanAddress(this)"></label>
+<label class="btn alt">Plaqueta da galeria<input type="file" accept="image/*" hidden onchange="scanAddress(this)"></label></div>
+<div class="row" id="levels"></div></section>
 
 <section><h2>Ler etiqueta</h2>
 <video id="video" playsinline muted></video>
@@ -83,6 +86,38 @@ function fill(s){
   return true;
 }
 
+// Plaqueta: DEPÓSITO(3) RUA(2) BLOCO(3) POSIÇÃO(2) NÍVEL(2), ex.: WNL140010102
+function address(s){
+  const m=String(s).toUpperCase().replace(/\s/g,'').match(/^([A-Z]{3})(\d{2})(\d{3})(\d{2})(\d{2})$/);
+  return m?m.slice(1).join(' '):'';
+}
+function setAddress(a){
+  $('Endereco').value=a;$('levels').innerHTML='';navigator.vibrate&&navigator.vibrate(80);msg('Endereço: '+a);
+}
+// A plaqueta tem um código por nível: quando há mais de um, o operador escolhe
+function choose(list){
+  if(list.length===1)return setAddress(list[0]);
+  $('levels').innerHTML='';
+  list.sort().reverse().forEach(a=>{
+    const b=document.createElement('button');b.textContent='Nível '+a.slice(-2)+': '+a;
+    b.onclick=()=>setAddress(a);$('levels').appendChild(b);
+  });
+  msg('Toque no nível onde o palete está.');$('levels').scrollIntoView({block:'center'});
+}
+async function scanAddress(input){
+  const f=input.files[0];input.value='';if(!f)return;
+  stopCamera();$('Endereco').value='';$('levels').innerHTML='';msg('Analisando a plaqueta...');
+  try{
+    const bmp=await createImageBitmap(f),W=bmp.width,H=bmp.height,found=new Set();
+    const areas=[[0,0,W,H]];for(let i=0;i<8;i++)areas.push([0,H*i/10,W,H*.3]);
+    for(const a of areas){
+      (await decode(draw(bmp,...a,1600))).map(address).filter(Boolean).forEach(x=>found.add(x));
+      if(found.size>=3)break;
+    }
+    found.size?choose([...found]):msg('Não li a plaqueta. Aproxime e fotografe de frente.');
+  }catch(e){msg('Não consegui abrir a foto.')}
+}
+
 // Decodificadores: nativo do aparelho, ZXing e jsQR
 async function decode(canvas){
   const out=[];
@@ -130,7 +165,8 @@ async function scanFile(input){
 }
 
 async function startCamera(mode){
-  stopCamera();const id=session;
+  stopCamera();const id=session,seen=new Set();let first=0;
+  if(mode==='end'){$('Endereco').value='';$('levels').innerHTML=''}
   if(!navigator.mediaDevices?.getUserMedia){msg('Câmera ao vivo indisponível aqui. Use Tirar foto.');return}
   try{
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
@@ -142,8 +178,11 @@ async function startCamera(mode){
       if(v.videoWidth){
         const found=await decode(draw(v,0,0,v.videoWidth,v.videoHeight,1920));
         if(id!==session)return;
-        const hit=mode==='end'?found.find(t=>!/Item:/i.test(t)):found.find(t=>/Item:/i.test(t));
-        if(hit){stopCamera();if(mode==='end'){$('Endereco').value=hit.trim().toUpperCase();msg('Endereço: '+hit)}else fill(hit);return}
+        if(mode==='end'){
+          // junta os níveis visíveis por 1,2 s antes de decidir
+          found.map(address).filter(Boolean).forEach(a=>seen.add(a));
+          if(seen.size){first=first||Date.now();if(Date.now()-first>1200){stopCamera();choose([...seen]);return}}
+        }else{const hit=found.find(t=>/Item:/i.test(t));if(hit){stopCamera();fill(hit);return}}
       }
       setTimeout(loop,150);
     };loop();
@@ -152,7 +191,7 @@ async function startCamera(mode){
 function stopCamera(){session++;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('video').style.display='none';$('stop').hidden=true}
 
 function addRecord(){
-  const r={Endereco:$('Endereco').value.trim().toUpperCase()};F.forEach(k=>r[k]=$(k).value.trim());
+  const typed=$('Endereco').value.trim().toUpperCase(),r={Endereco:address(typed)||typed};F.forEach(k=>r[k]=$(k).value.trim());
   if(!r.Endereco){msg('Informe o endereço antes de incluir.');$('Endereco').focus();return false}
   if(!r.Uz){msg('Falta a UZ. Leia a etiqueta ou digite a UZ.');return false}
   r['Conteúdo QR']=$('raw').value;r.Data=new Date().toLocaleString('pt-BR');
