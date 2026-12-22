@@ -1,6 +1,5 @@
-// Supabase > Project Settings > API Keys: copie a chave "publishable" (ou "anon").
-// NUNCA coloque aqui a chave "secret" ou "service_role".
+// Chave publishable (pública). NUNCA coloque aqui a chave "secret" ou "service_role".
 window.CONFIG = {
-  SUPABASE_URL: 'https://jeneltekuxdhduwnjpod.supabase.co',
-  SUPABASE_KEY: 'COLE_A_CHAVE_AQUI'
+  SUPABASE_URL: 'https://kvqybmrwmcaaynsdvkjq.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_5bdsiv4u8mbnBpq8H6bYjw_WxHuTsrJ'
 };
